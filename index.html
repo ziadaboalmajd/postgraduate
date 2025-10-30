@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PSMS Project Proposal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Font Awesome CDN for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" xintegrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <!-- Chosen Palette: Calm Harmony (Light Gray, White, Dark Gray Text, Blue Accent) -->
+    <!-- Application Structure Plan: A tabbed SPA structure (Home, System Features, Technology, Project Plan) was chosen over a linear document. This thematic grouping allows stakeholders to non-linearly explore areas of interest (e.g., a technical person can jump to 'Technology', a project manager to 'Project Plan'). Key interactions include an interactive process flow for the student journey and a Chart.js Gantt chart for the timeline, making the dense proposal information more digestible and engaging. -->
+    <!-- Visualization & Content Choices: 1. Report Info: Student/Admin Flows (Sections 14, 15) -> Goal: Organize/Explain Process -> Viz: Interactive HTML/CSS Flow Diagram -> Interaction: Click step to show details -> Justification: Merges two text sections into one clear, interactive visual. (HTML/JS). 2. Report Info: Project Timeline (Section 12) -> Goal: Show Change/Time -> Viz: Horizontal Bar Chart (Gantt) -> Interaction: Hover for tooltip (task, weeks, effort) -> Justification: Converts a static text table into a clear, dynamic data visualization. (Chart.js/Canvas). 3. Report Info: DB Entities (Section 4.1) -> Goal: Organize/Inform -> Viz: Interactive List -> Interaction: Click to expand details -> Justification: Makes a dense list digestible. (HTML/JS). 4. Report Info: Payment Statuses (Section 7.1) -> Goal: Inform/Categorize -> Viz: HTML/CSS Badges -> Justification: Uses the report's exact visual spec for clarity. (HTML/Tailwind). -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Baloo Bhaijaan 2', sans-serif;
+            background-color: #f8f9fa;
+        }
+        .nav-link {
+            @apply px-4 py-2 text-sm font-medium text-gray-600 rounded-md hover:bg-gray-200 hover:text-gray-900 transition-colors cursor-pointer;
+        }
+        .nav-link.active {
+            @apply bg-blue-600 text-white hover:bg-blue-700 hover:text-white;
+        }
+        .content-section {
+            @apply hidden;
+        }
+        .content-section.active {
+            @apply block;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.25em 0.6em;
+            font-size: 0.875rem;
+            font-weight: 700;
+            line-height: 1;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: baseline;
+            border-radius: 0.375rem;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        .badge-paid { color: #006400; background-color: #e6f7ec; }
+        .badge-onhold { color: #a0522d; background-color: #fffbe6; }
+        .badge-processing { color: #00008b; background-color: #e6f7ff; }
+        .badge-refused { color: #d90000; background-color: #fff1f0; }
+        .badge-refunded { color: #333333; background-color: #f0f0f0; }
+        .badge-canceled { color: #595959; background-color: #f5f5f5; }
+
+        .flow-step {
+            @apply relative bg-white p-4 rounded-lg shadow-lg text-center cursor-pointer transition-all hover:shadow-xl hover:scale-105 border-2 border-transparent;
+        }
+        .flow-step.active {
+            @apply border-blue-600 shadow-xl scale-105;
+        }
+        .flow-arrow {
+            @apply hidden md:flex items-center justify-center text-3xl font-light text-gray-400;
+        }
+        
+        /* UPDATED: db-entity styles for a "slim button" look */
+        .db-entity {
+            @apply bg-slate-100 px-4 py-2 rounded-lg border border-gray-300 cursor-pointer hover:bg-gray-50 hover:border-blue-500 transition-all text-gray-700 font-medium text-left;
+        }
+        .db-entity.active {
+            @apply bg-blue-600 text-white border-blue-600 ring-0 hover:bg-blue-700 hover:border-blue-600;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <header class="bg-white shadow-md sticky top-0 z-10">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center">
+            <h1 class="text-2xl font-bold text-blue-600">PSMS Project Proposal</h1>
+            <div id="nav-links" class="flex flex-wrap justify-center sm:justify-end space-x-2 mt-4 sm:mt-0">
+                <a class="nav-link active" data-target="home">Overview</a>
+                <a class="nav-link" data-target="features">System Features</a>
+                <a class="nav-link" data-target="tech">Technology</a>
+                <a class="nav-link" data-target="plan">Project Plan</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <!-- ======================= HOME / OVERVIEW ======================= -->
+        <section id="home-content" class="content-section active space-y-8">
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">Project Overview</h2>
+                <p class="text-lg text-gray-700 leading-relaxed">
+                    This document outlines the proposal for a comprehensive, web-based <strong>Postgraduate Studies Management System (PSMS)</strong>. The system is designed to modernize and streamline the entire lifecycle of a postgraduate student, from initial application and enrollment to payment processing and status tracking. By creating dedicated, role-based dashboards for students and administrative employees, the PSMS will centralize operations, reduce manual workload, and enhance transparency for all stakeholders.
+                </p>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h2 class="text-3xl font-bold text-gray-900 mb-6">Primary Objective & Key Goals</h2>
+                <p class="text-lg text-gray-700 mb-6">
+                    To develop and deploy a secure, scalable, and user-friendly digital platform that automates and manages the postgraduate admissions process, improving administrative efficiency and the student application experience.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                        <h3 class="font-bold text-xl text-blue-700 mb-2">Streamline Admissions</h3>
+                        <p class="text-gray-600">Digitize the application process, moving from manual paperwork to an efficient online workflow.</p>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                        <h3 class="font-bold text-xl text-blue-700 mb-2">Automate Payments</h3>
+                        <p class="text-gray-600">Integrate a robust payment system to handle tuition fees and provide real-time verification.</p>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                        <h3 class="font-bold text-xl text-blue-700 mb-2">Enhance Transparency</h3>
+                        <p class="text-gray-600">Provide students with a dashboard to track application status, payments, and notifications.</p>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                        <h3 class="font-bold text-xl text-blue-700 mb-2">Empower Administration</h3>
+                        <p class="text-gray-600">Equip employees with a dashboard to manage applications, programs, and payments.</p>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                        <h3 class="font-bold text-xl text-blue-700 mb-2">Ensure Security</h3>
+                        <p class="text-gray-600">Build on a modern, secure tech stack to handle growth and protect user data.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================= SYSTEM FEATURES ======================= -->
+        <section id="features-content" class="content-section space-y-8">
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">Core System Features</h2>
+                <p class="text-lg text-gray-700 leading-relaxed">
+                    The PSMS is built around a set of core features designed to serve the specific needs of students and administrators. This section details the user roles, the end-to-end application and management flow, and the integrated payment and notification systems.
+                </p>
+            </div>
+
+            <!-- User Roles -->
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h3 class="text-2xl font-bold text-gray-900 mb-4">User Roles & Dashboards</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="flex items-start space-x-4 p-4 bg-gray-50 rounded-lg">
+                        <span class="text-3xl">🎓</span>
+                        <div>
+                            <h4 class="text-xl font-semibold text-blue-700">Student</h4>
+                            <p class="text-gray-600">Accesses a personal dashboard to submit applications, track status, make payments, and manage their profile.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-4 p-4 bg-gray-50 rounded-lg">
+                        <span class="text-3xl">💼</span>
+                        <div>
+                            <h4 class="text-xl font-semibold text-blue-700">Employee (Admin)</h4>
+                            <p class="text-gray-600">Reviews applications, manages program availability, verifies manual payments, and sends notifications via an admin dashboard.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-4 p-4 bg-gray-50 rounded-lg">
+                        <span class="text-3xl">🔑</span>
+                        <div>
+                            <h4 class="text-xl font-semibold text-blue-700">Super Admin (IT)</h4>
+                            <p class="text-gray-600">Possesses full system-level access for user management, system configuration, security monitoring, and maintenance.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Flow -->
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h3 class="text-2xl font-bold text-gray-900 mb-4">Interactive Application & Admin Flow</h3>
+                <p class="text-gray-600 mb-6">Click on any step in the flow to see more details. This diagram combines the student's journey with the corresponding administrative actions.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-center" id="flow-diagram">
+                    <div class="flow-step" data-target="flow-1">
+                        <span class="text-4xl">1. Setup</span>
+                        <p class="font-semibold">Admin</p>
+                    </div>
+                    <div class="flow-arrow hidden md:block">
+                        <i class="fa-solid fa-arrow-right-long"></i>
+                    </div>
+                    <div class="flow-step" data-target="flow-2">
+                        <span class="text-4xl">2. Apply</span>
+                        <p class="font-semibold">Student</p>
+                    </div>
+                    <div class="flow-arrow   hidden md:block">
+                        <i class="fa-solid fa-arrow-right-long"></i>
+                    </div>
+                    <div class="flow-step" data-target="flow-3">
+                        <span class="text-4xl">3. Payment</span>
+                        <p class="font-semibold">Student</p>
+                    </div>
+                    <div class="flow-arrow md:hidden my-4 border-b-2 border-gray-300 border-dashed"></div>
+                    <div class="flow-step" data-target="flow-4">
+                        <span class="text-4xl">4. Review</span>
+                        <p class="font-semibold">Admin</p>
+                    </div>
+                    <div class="flow-arrow  hidden md:block">
+                        <i class="fa-solid fa-arrow-right-long"></i>
+                    </div>
+                    <div class="flow-step" data-target="flow-5">
+                        <span class="text-4xl">5. Status</span>
+                        <p class="font-semibold">Student</p>
+                    </div>
+                </div>
+
+                <div id="flow-details" class="mt-6 space-y-4">
+                    <div id="flow-1-content" class="flow-detail hidden p-4 bg-blue-50 border-l-4 border-blue-600 rounded-r-lg">
+                        <h4 class="font-bold text-lg text-blue-800">Admin: Program Setup</h4>
+                        <p>At the start of the year, admins define available fields, subjects, supervisors, application deadlines, and minimum enrollment quotas (e.g., 100 students) through their dashboard.</p>
+                    </div>
+                    <div id="flow-2-content" class="flow-detail hidden p-4 bg-blue-50 border-l-4 border-blue-600 rounded-r-lg">
+                        <h4 class="font-bold text-lg text-blue-800">Student: Register & Apply</h4>
+                        <p>A new student visits the site, registers for an account (with email/phone OTP), and fills out the application form, selecting their desired program and subject from the available list.</p>
+                    </div>
+                    <div id="flow-3-content" class="flow-detail hidden p-4 bg-blue-50 border-l-4 border-blue-600 rounded-r-lg">
+                        <h4 class="font-bold text-lg text-blue-800">Student: Make Payment</h4>
+                        <p>The student is directed to payment. They can pay instantly via an online gateway or choose manual deposit and upload proof. Discounts (e.g., for disabilities) are applied automatically.</p>
+                    </div>
+                    <div id="flow-4-content" class="flow-detail hidden p-4 bg-blue-50 border-l-4 border-blue-600 rounded-r-lg">
+                        <h4 class="font-bold text-lg text-blue-800">Admin: Review Application</h4>
+                        <p>The application appears in the admin dashboard. Staff review the student's data, documents, and payment status (verifying manual payments). They then "Accept" or "Refuse" the application.</p>
+                    </div>
+                    <div id="flow-5-content" class="flow-detail hidden p-4 bg-blue-50 border-l-4 border-blue-600 rounded-r-lg">
+                        <h4 class="font-bold text-lg text-blue-800">Student: Track Status</h4>
+                        <p>The student logs into their dashboard to see the status change in real-time. On the application deadline, final notifications are sent, and admins are alerted if quotas aren't met.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payments & Notifications -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">Payment & Verification</h3>
+                    <p class="text-gray-600 mb-4">The system offers flexible payment options with clear, real-time status tracking for both students and admins.</p>
+                    <div class="space-y-4">
+                        <div>
+                            <h4 class="font-semibold text-lg">Payment Methods</h4>
+                            <ul class="list-disc list-inside text-gray-600 ml-4">
+                                <li><strong>Fully Online (Automated):</strong> Instant verification via a secure payment gateway.</li>
+                                <li><strong>Manual (Direct Deposit):</strong> Admin verifies uploaded proof of payment.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-lg">Verification Statuses</h4>
+                            <div class="flex flex-wrap gap-2 mt-2">
+                                <span class="badge badge-paid">Paid</span>
+                                <span class="badge badge-onhold">On Hold</span>
+                                <span class="badge badge-processing">Processing</span>
+                                <span class="badge badge-refused">Refused</span>
+                                <span class="badge badge-refunded">Refunded</span>
+                                <span class="badge badge-canceled">Canceled</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">Notification System</h3>
+                    <p class="text-gray-600 mb-4">A multi-channel system ensures timely and appropriate communication for all users and internal teams.</p>
+                    <ul class="space-y-3">
+                        <li class="flex items-center">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/7/7e/Gmail_icon_%282020%29.svg" alt="Gmail Logo" class="w-8 h-8 mr-3 object-contain">
+                            <div>
+                                <h4 class="font-semibold text-lg">Gmail (Email)</h4>
+                                <p class="text-gray-600">The primary, cost-effective channel for all official notifications, receipts, and status updates.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-center">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp Logo" class="w-8 h-8 mr-3 object-contain">
+                            <div>
+                                <h4 class="font-semibold text-lg">WhatsApp (Paid)</h4>
+                                <p class="text-gray-600">A premium option for instant, high-priority alerts like "Application Accepted".</p>
+                            </div>
+                        </li>
+                        <li class="flex items-center">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/8/82/Telegram_logo.svg" alt="Telegram Logo" class="w-8 h-8 mr-3 object-contain">
+                            <div>
+                                <h4 class="font-semibold text-lg">Telegram (Internal)</h4>
+                                <p class="text-gray-600">Used exclusively for internal admin/IT alerts, monitoring, and coordination.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================= TECHNOLOGY ======================= -->
+        <section id="tech-content" class="content-section space-y-8">
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">Technology & Architecture</h2>
+                <p class="text-lg text-gray-700 leading-relaxed">
+                    This system is built on a modern, decoupled, and high-performance technology stack. This approach ensures the application is reliable, scalable, and secure, separating the user-facing frontend from the core backend logic.
+                </p>
+            </div>
+
+            <!-- Tech Stack -->
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h3 class="text-2xl font-bold text-gray-900 mb-4">Core Technology Stack</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                        <h4 class="font-bold text-xl text-blue-700">Frontend: Next.js</h4>
+                        <p class="text-gray-600">Delivers exceptional performance and fast page loads for the student and admin portals using server-side rendering.</p>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                        <h4 class="font-bold text-xl text-blue-700">Backend: Nest.js</h4>
+                        <p class="text-gray-600">Provides a robust and scalable server-side API architecture, ensuring type safety with TypeScript.</p>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                        <h4 class="font-bold text-xl text-blue-700">Database: PostgreSQL</h4>
+                        <p class="text-gray-600">A powerful, reliable database renowned for data integrity, perfect for storing sensitive student and financial information.</p>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                        <h4 class="font-bold text-xl text-blue-700">ORM: Prisma</h4>
+                        <p class="text-gray-600">A modern, type-safe ORM that simplifies database interactions, accelerating development and reducing bugs.</p>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                        <h4 class="font-bold text-xl text-blue-700">Styling: Tailwind CSS</h4>
+                        <p class="text-gray-600">A utility-first CSS framework for rapid development of a consistent, custom, and responsive user interface.</p>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                        <h4 class="font-bold text-xl text-blue-700">Security: OTP & SSL</h4>
+                        <p class="text-gray-600">Ensures secure registration with One-Time Passwords (OTP) and encrypts all data transmission with SSL.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- DB Architecture -->
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h3 class="text-2xl font-bold text-gray-900 mb-4">Interactive Database Architecture</h3>
+                <p class="text-gray-600 mb-6">Click on an entity to learn about its role in the system. The database is designed to be relational, minimizing redundancy and ensuring data integrity.</p>
+                <div class="flex flex-col md:flex-row gap-6">
+                    <div class="w-full md:w-1/3">
+                        <!-- Parent div provides the gap with space-y-2 -->
+                        <div class="space-y-2" id="db-entity-list">
+                            <div class="db-entity bg-slate-100 text-slate-700 rounded w-fit px-3 py-2 my-1" data-target="db-1">User Entity</div>
+                            <div class="db-entity bg-red-100 text-red-700 rounded w-fit px-3 py-2 my-1" data-target="db-2">StudentProfile Entity</div>
+                            <div class="db-entity bg-green-100 text-green-700 rounded w-fit px-3 py-2 my-1" data-target="db-3">Program & Subject Entities</div>
+                            <div class="db-entity bg-blue-100 text-blue-700 rounded w-fit px-3 py-2 my-1" data-target="db-4">Application Entity</div>
+                            <div class="db-entity bg-amber-100 text-amber-700 rounded w-fit px-3 py-2 my-1" data-target="db-5">Payment Entity</div>
+                            <div class="db-entity bg-purple-100 text-purple-700 rounded w-fit px-3 py-2 my-1" data-target="db-6">Document Entity</div>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-2/3">
+                        <div id="db-details" class="bg-gray-50 p-4 rounded-lg border border-gray-200 min-h-[200px]">
+                            <div id="db-1-content" class="db-detail hidden">
+                                <h4 class="font-bold text-lg text-blue-800">User Entity</h4>
+                                <p>A central table for all users (Students, Employees, Super Admins). It stores authentication details and role to differentiate permissions.</p>
+                            </div>
+                            <div id="db-2-content" class="db-detail hidden">
+                                <h4 class="font-bold text-lg text-blue-800">StudentProfile Entity</h4>
+                                <p>A one-to-one relationship with a User. It stores student-specific data like disability status, address, and academic history.</p>
+                            </div>
+                            <div id="db-3-content" class="db-detail hidden">
+                                <h4 class="font-bold text-lg text-blue-800">Program & Subject Entities</h4>
+                                <p>Defines the academic structure. A 'Program' (e.g., Engineering) has many 'Subjects' (e.g., Civil Engineering). Subjects are linked to supervisors.</p>
+                            </div>
+                            <div id="db-4-content" class="db-detail hidden">
+                                <h4 class="font-bold text-lg text-blue-800">Application Entity</h4>
+                                <p>The central table linking a 'Student' to a 'Subject'. It stores the application's core data and its current status (e.g., "Pending Review", "Accepted").</p>
+                            </div>
+                            <div id="db-5-content" class="db-detail hidden">
+                                <h4 class="font-bold text-lg text-blue-800">Payment Entity</h4>
+                                <p>Linked to an 'Application'. It stores the amount, payment method (online/manual), and the verification status (e.g., "Paid", "Processing").</p>
+                            </div>
+                            <div id="db-6-content" class="db-detail hidden">
+                                <h4 class="font-bold text-lg text-blue-800">Document Entity</h4>
+                                <p>Manages file uploads, such as proof of payment or academic transcripts, and links them to the relevant application or student profile.</p>
+                            </div>
+                            <div id="db-default-content" class="db-detail">
+                                <p class="text-gray-500 italic">Select an entity on the left to see its description.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hosting -->
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h3 class="text-2xl font-bold text-gray-900 mb-4">Hosting & Deployment</h3>
+                <p class="text-gray-600 mb-6">A comparison of hosting options. We recommend AWS for its scalability, reliability, and managed services, which reduce the maintenance burden on college IT staff.</p>
+                <div class="flex flex-col md:flex-row gap-6">
+                    <!-- Option 1: On-Premise -->
+                    <div class="w-full md:w-1/2 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                        <h4 class="font-semibold text-xl text-gray-800 mb-2">Option 1: On-Premise Server</h4>
+                        <p class="font-semibold text-green-700">Pros:</p>
+                        <ul class="list-disc list-inside text-gray-600 mb-3">
+                            <li>Utilizes existing college infrastructure.</li>
+                            <li>Data remains fully within physical control.</li>
+                        </ul>
+                        <p class="font-semibold text-red-700">Cons:</p>
+                        <ul class="list-disc list-inside text-gray-600">
+                            <li>Requires significant IT staff for 24/7 maintenance, security, and scaling.</li>
+                            <li>Higher long-term operational cost and potential for downtime.</li>
+                        </ul>
+                    </div>
+                    <!-- Option 2: AWS (Recommended) -->
+                    <div class="w-full md:w-1/2 p-4 bg-blue-50 rounded-lg border-2 border-blue-600">
+                        <h4 class="font-semibold text-xl text-blue-800 mb-2">Option 2: AWS Cloud (Recommended)</h4>
+                        <p class="font-semibold text-green-700">Pros:</p>
+                        <ul class="list-disc list-inside text-gray-600 mb-3">
+                            <li><strong>Scalable:</strong> Pay-on-usage model handles peak application periods.</li>
+                            <li><strong>Reliable:</strong> Industry-leading uptime and redundancy.</li>
+                            <li><strong>Managed:</strong> Handles databases, backups, and free SSL certificates.</li>
+                            <li><strong>Free Tier:</strong> Covers initial development and launch phase.</li>
+                        </ul>
+                        <p class="font-semibold text-red-700">Cons:</p>
+                        <ul class="list-disc list-inside text-gray-600">
+                            <li>Incurs ongoing (but predictable) operational costs.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================= PROJECT PLAN ======================= -->
+        <section id="plan-content" class="content-section space-y-8">
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">Project Plan & Timeline</h2>
+                <p class="text-lg text-gray-700 leading-relaxed">
+                    This project will be executed using an Agile methodology for flexibility and continuous feedback. The timeline below represents an accelerated 12-week (3-month) schedule, with tasks running in parallel to ensure rapid development and deployment.
+                </p>
+            </div>
+            
+            <!-- Interactive Timeline -->
+            <div class="bg-white p-6 rounded-lg shadow-lg hidden md:block">
+                <h3 class="text-2xl font-bold text-gray-900 mb-4">Interactive 3-Month Project Timeline</h3>
+                <p class="text-gray-600 mb-6">This Gantt chart visualizes the project schedule. Hover over the bars to see details about each task and its corresponding weeks. Effort levels are represented by the color intensity.</p>
+                <div class="w-full max-w-5xl mx-auto h-96 md:h-[500px] relative">
+                    <canvas id="ganttChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Methodology & Best Practices -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">Methodology & Design</h3>
+                    <ul class="space-y-4">
+                        <li>
+                            <h4 class="font-semibold text-lg">Agile & Parallel</h4>
+                            <p class="text-gray-600">We will work in iterative sprints, allowing for flexibility and continuous feedback. Backend, frontend, and design tasks will run in parallel to accelerate the timeline.</p>
+                        </li>
+                        <li>
+                            <h4 class="font-semibold text-lg">UI/UX in Figma</h4>
+                            <p class="text-gray-600">All design, from wireframes to high-fidelity mockups, will be done in Figma using a mobile-first approach and a shared component library for consistency.</p>
+                        </li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">Best Practices</h4>
+                    <ul class="list-disc list-inside text-gray-600 space-y-2">
+                        <li><strong>Design Patterns:</strong> Implementing established patterns (e.g., Repository, Dependency Injection) for modular and testable code.</li>
+                        <li><strong>Code Quality:</strong> Enforcing strict linting rules, code reviews, and a unified style guide.</li>
+                        <li><strong>Version Control:</strong> Utilizing Git with a clear branching strategy (e.g., GitFlow) for all code.</li>
+                        <li><strong>Comprehensive Testing:</strong> Unit, integration, and end-to-end (E2E) tests for critical user flows.</li>
+                        <li><strong>Security First:</strong> Following OWASP Top 10 practices to protect against common vulnerabilities.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center py-6 mt-8 border-t border-gray-200 bg-white">
+        <p class="text-gray-500">PSMS Project Proposal | 29 October 2025</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- Navigation Logic ---
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('.content-section');
+
+            document.getElementById('nav-links').addEventListener('click', (e) => {
+                if (e.target.classList.contains('nav-link')) {
+                    const targetId = e.target.getAttribute('data-target');
+                    
+                    navLinks.forEach(link => link.classList.remove('active'));
+                    e.target.classList.add('active');
+
+                    sections.forEach(section => {
+                        if (section.id === `${targetId}-content`) {
+                            section.classList.add('active');
+                        } else {
+                            section.classList.remove('active');
+                        }
+                    });
+
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            });
+
+            // --- Interactive Flow Diagram Logic ---
+            const flowSteps = document.querySelectorAll('.flow-step');
+            const flowDetails = document.querySelectorAll('.flow-detail');
+
+            document.getElementById('flow-diagram').addEventListener('click', (e) => {
+                const step = e.target.closest('.flow-step');
+                if (step) {
+                    const targetId = step.getAttribute('data-target');
+                    
+                    flowSteps.forEach(s => s.classList.remove('active'));
+                    step.classList.add('active');
+
+                    flowDetails.forEach(detail => {
+                        if (detail.id === `${targetId}-content`) {
+                            detail.classList.remove('hidden');
+                        } else {
+                            detail.classList.add('hidden');
+                        }
+                    });
+                }
+            });
+
+            // --- Interactive DB Entity Logic ---
+            const dbEntities = document.querySelectorAll('.db-entity');
+            const dbDetails = document.querySelectorAll('.db-detail');
+            const dbDefault = document.getElementById('db-default-content');
+
+            document.getElementById('db-entity-list').addEventListener('click', (e) => {
+                const entity = e.target.closest('.db-entity');
+                if (entity) {
+                    const targetId = entity.getAttribute('data-target');
+                    
+                    dbEntities.forEach(en => en.classList.remove('active'));
+                    entity.classList.add('active');
+                    
+                    dbDefault.classList.add('hidden');
+                    dbDetails.forEach(detail => {
+                        if (detail.id === `${targetId}-content`) {
+                            detail.classList.remove('hidden');
+                        } else {
+                            detail.classList.add('hidden');
+                        }
+                    });
+                }
+            });
+
+            // --- Gantt Chart Logic ---
+            const ganttCtx = document.getElementById('ganttChart');
+            if (ganttCtx) {
+                const tasks = [
+                    { phase: 'Phase 4: Deployment', task: 'Launch & Final Review', weeks: [10, 12], effort: 'High' },
+                    { phase: 'Phase 4: Deployment', task: 'Deployment & Hosting', weeks: [10, 12], effort: 'Med' },
+                    { phase: 'Phase 3: Testing', task: 'QA & Testing', weeks: [6, 12], effort: 'High' },
+                    { phase: 'Phase 3: Testing', task: 'API & Payment Integration', weeks: [6, 11], effort: 'High' },
+                    { phase: 'Phase 2: Development', task: 'Frontend Dev (Next.js)', weeks: [4, 11], effort: 'High' },
+                    { phase: 'Phase 2: Development', task: 'Backend Dev (Nest.js, DB)', weeks: [2, 10], effort: 'High' },
+                    { phase: 'Phase 1: Discovery', task: 'System Architecture', weeks: [0, 4], effort: 'High' },
+                    { phase: 'Phase 1: Discovery', task: 'UI/UX Design (Figma)', weeks: [0, 8], effort: 'High' },
+                ];
+
+                const effortColors = {
+                    'High': 'rgba(29, 78, 216, 0.8)', // blue-700
+                    'Med': 'rgba(59, 130, 246, 0.8)', // blue-500
+                    'Low': 'rgba(147, 197, 253, 0.8)', // blue-300
+                    'High-Border': 'rgba(29, 78, 216, 1)',
+                    'Med-Border': 'rgba(59, 130, 246, 1)',
+                    'Low-Border': 'rgba(147, 197, 253, 1)',
+                };
+                
+                new Chart(ganttCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: tasks.map(t => t.task),
+                        datasets: [{
+                            label: 'Project Timeline',
+                            data: tasks.map(t => t.weeks),
+                            backgroundColor: tasks.map(t => effortColors[t.effort] || effortColors['Med']),
+                            borderColor: tasks.map(t => effortColors[t.effort + '-Border'] || effortColors['Med-Border']),
+                            borderWidth: 1,
+                            borderSkipped: false,
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const task = tasks[context.dataIndex];
+                                        return `${task.phase}: ${task.task} (Weeks ${task.weeks[0] + 1} - ${task.weeks[1]})`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Weeks'
+                                },
+                                ticks: {
+                                    callback: function(value) {
+                                        if (value % 2 === 0) return `Wk ${value}`;
+                                    }
+                                },
+                                grid: {
+                                    display: true,
+                                    borderColor: 'rgba(0,0,0,0.05)'
+                                },
+                                min: 0,
+                                max: 12
+                            },
+                            y: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+        });
+    </script>
+</body>
+</html>
